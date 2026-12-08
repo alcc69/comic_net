@@ -175,7 +175,12 @@
                     <span>Quay lại thư viện</span>
                 </button>
 
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="editStoryHeaderBtn" onclick="openEditStoryModal()" 
+                        class="hidden items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 transition-all">
+                        <i class="fa-solid fa-image"></i>
+                        <span>Đổi bìa & thông tin</span>
+                    </button>
                     <button id="addPageHeaderBtn" onclick="openPageModal()" 
                         class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm shadow-emerald-600/20 transition-all">
                         <i class="fa-solid fa-file-circle-plus"></i>
@@ -378,7 +383,7 @@
                             <span>Chọn ảnh bìa từ máy</span>
                             <input type="file" accept="image/*" onchange="handleImageFileUpload(event, 'newStoryCoverUrl', 'coverPreviewBox')" class="hidden">
                         </label>
-                        <input type="url" id="newStoryCoverUrl" placeholder="Hoặc dán URL ảnh (https://...)" oninput="updateImagePreview(this.value, 'coverPreviewBox')"
+                        <input type="text" id="newStoryCoverUrl" placeholder="Hoặc dán URL ảnh (https://...)" oninput="updateImagePreview(this.value, 'coverPreviewBox')"
                             class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
                     <div id="coverPreviewBox" class="hidden mt-2 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 h-36 bg-slate-100 dark:bg-slate-800">
@@ -389,6 +394,121 @@
                 <div class="flex justify-end gap-2.5 pt-2">
                     <button type="button" onclick="closeModal('createStoryModal')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-sm">Hủy</button>
                     <button type="submit" id="createStorySubmitBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-600/20">Xuất bản truyện</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2B: ĐỔI ẢNH BÌA TRUYỆN (CHỈ DÀNH CHO TÁC GIẢ) -->
+    <!-- ===================================================================== -->
+    <div id="editCoverModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5 my-8">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                        <i class="fa-solid fa-image"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg">Đổi ảnh bìa truyện</h3>
+                </div>
+                <button onclick="closeModal('editCoverModal')" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleSaveCover(event)" class="space-y-4">
+                <div class="space-y-2">
+                    <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Chọn ảnh bìa mới từ máy hoặc dán link ảnh</label>
+                    <div class="flex flex-col gap-2">
+                        <label class="cursor-pointer flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-dashed border-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-400 text-xs font-semibold hover:bg-indigo-100/60 transition-colors">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>Tải ảnh bìa mới từ thiết bị</span>
+                            <input type="file" accept="image/*" onchange="handleImageFileUpload(event, 'editStoryCoverInput', 'editCoverPreviewBox')" class="hidden">
+                        </label>
+                        <input type="text" id="editStoryCoverInput" placeholder="Hoặc dán link ảnh (https://...)" oninput="updateImagePreview(this.value, 'editCoverPreviewBox')"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div id="editCoverPreviewBox" class="hidden mt-2 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 h-40 bg-slate-100 dark:bg-slate-800">
+                        <img src="" alt="Xem trước ảnh bìa mới" class="w-full h-full object-cover">
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeModal('editCoverModal')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-sm">Hủy</button>
+                    <button type="submit" id="saveCoverSubmitBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-600/20">Lưu ảnh bìa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2C: CHỈNH SỬA THÔNG TIN & ẢNH BÌA BỘ TRUYỆN -->
+    <!-- ===================================================================== -->
+    <div id="editStoryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5 my-8">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg">Chỉnh sửa thông tin & ảnh bìa</h3>
+                </div>
+                <button onclick="closeModal('editStoryModal')" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleUpdateStoryInfo(event)" class="space-y-4">
+                <div class="space-y-1.5">
+                    <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Tên bộ truyện *</label>
+                    <input type="text" id="editStoryTitle" required maxlength="80"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Tác giả / Nhóm dịch *</label>
+                        <input type="text" id="editStoryAuthor" required maxlength="40"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Thể loại chính</label>
+                        <select id="editStoryGenre" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="Phiêu lưu">Phiêu lưu</option>
+                            <option value="Hài hước">Hài hước</option>
+                            <option value="Đời thường">Đời thường</option>
+                            <option value="Giả tưởng">Giả tưởng</option>
+                            <option value="Hành động">Hành động</option>
+                            <option value="Tình cảm">Tình cảm</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Tóm tắt nội dung *</label>
+                    <textarea id="editStoryDesc" required rows="3" maxlength="300"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Ảnh bìa truyện (Tải từ máy hoặc dán link ảnh)</label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <label class="flex-1 cursor-pointer flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-dashed border-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-400 text-xs font-semibold hover:bg-indigo-100/60 transition-colors">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>Chọn ảnh bìa mới</span>
+                            <input type="file" accept="image/*" onchange="handleImageFileUpload(event, 'editStoryCoverUrl', 'editStoryInfoPreviewBox')" class="hidden">
+                        </label>
+                        <input type="text" id="editStoryCoverUrl" placeholder="Hoặc dán URL ảnh (https://...)" oninput="updateImagePreview(this.value, 'editStoryInfoPreviewBox')"
+                            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div id="editStoryInfoPreviewBox" class="hidden mt-2 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 h-36 bg-slate-100 dark:bg-slate-800">
+                        <img src="" alt="Xem trước ảnh bìa" class="w-full h-full object-cover">
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeModal('editStoryModal')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-sm">Hủy</button>
+                    <button type="submit" id="editStorySubmitBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-600/20">Lưu thay đổi</button>
                 </div>
             </form>
         </div>
@@ -429,7 +549,7 @@
                             <span>Tải tranh từ thiết bị</span>
                             <input type="file" accept="image/*" onchange="handleImageFileUpload(event, 'pageImageUrlInput', 'pagePreviewBox')" class="hidden">
                         </label>
-                        <input type="url" id="pageImageUrlInput" placeholder="Hoặc dán link ảnh (https://...)" oninput="updateImagePreview(this.value, 'pagePreviewBox')"
+                        <input type="text" id="pageImageUrlInput" placeholder="Hoặc dán link ảnh (https://...)" oninput="updateImagePreview(this.value, 'pagePreviewBox')"
                             class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     </div>
                     <div id="pagePreviewBox" class="hidden mt-2 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 max-h-52 bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
@@ -1076,8 +1196,8 @@
                                         <i class="fa-solid fa-comment text-indigo-500"></i> ${commentsCount}
                                     </span>
                                 </div>
-                                <span class="font-semibold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition-transform">
-                                    Đọc ngay <i class="fa-solid fa-chevron-right text-[10px] ml-0.5"></i>
+                                <span class="font-semibold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition-transform">
+                                    Đọc ngay <i class="fa-solid fa-arrow-right ml-0.5 text-[10px]"></i>
                                 </span>
                             </div>
                         </div>
@@ -1087,21 +1207,22 @@
         }
 
         // =========================================================================
-        // 7. MÀN HÌNH ĐỌC TRUYỆN & QUẢN LÝ TRANG (THÊM / SỬA / XÓA)
+        // 7. ĐIỀU HƯỚNG & HIỂN THỊ TRANG ĐỌC TRUYỆN CHI TIẾT
         // =========================================================================
-        window.openStoryReader = function(storyId) {
-            state.activeStoryId = storyId;
-            document.getElementById('libraryView').classList.add('hidden');
-            document.getElementById('readerView').classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            renderReaderView();
-        };
-
         window.navigateToHome = function() {
             state.activeStoryId = null;
             document.getElementById('readerView').classList.add('hidden');
             document.getElementById('libraryView').classList.remove('hidden');
             renderStoriesGrid();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.openStoryReader = function(storyId) {
+            state.activeStoryId = storyId;
+            document.getElementById('libraryView').classList.add('hidden');
+            document.getElementById('readerView').classList.remove('hidden');
+            renderReaderView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
         function renderReaderView() {
@@ -1112,28 +1233,41 @@
             }
 
             const canEditStory = isStoryOwner(story);
+            const fallbackCover = 'https://placehold.co/600x360/4f46e5/ffffff?text=' + encodeURIComponent(story.title);
+            const pages = story.pages || [];
 
-            // Ẩn/hiện nút "+ Thêm trang truyện" trên thanh tiêu đề & cuối trang theo quyền tác giả
+            // Hiển thị/ẩn các nút quyền tác giả trên thanh điều hướng trang đọc
+            const editStoryHeaderBtn = document.getElementById('editStoryHeaderBtn');
             const addPageHeaderBtn = document.getElementById('addPageHeaderBtn');
             const bottomAuthorAddZone = document.getElementById('bottomAuthorAddZone');
+
+            if (editStoryHeaderBtn) {
+                editStoryHeaderBtn.classList.toggle('hidden', !canEditStory);
+                editStoryHeaderBtn.classList.toggle('inline-flex', canEditStory);
+            }
             if (addPageHeaderBtn) {
                 addPageHeaderBtn.classList.toggle('hidden', !canEditStory);
                 addPageHeaderBtn.classList.toggle('inline-flex', canEditStory);
             }
             if (bottomAuthorAddZone) {
                 bottomAuthorAddZone.classList.toggle('hidden', !canEditStory);
-                bottomAuthorAddZone.classList.toggle('flex', canEditStory);
             }
-
-            const pages = story.pages || [];
-            const fallbackCover = 'https://placehold.co/600x360/4f46e5/ffffff?text=' + encodeURIComponent(story.title);
 
             // 1. Render Header Thông Tin Bộ Truyện
             document.getElementById('storyDetailHeader').innerHTML = `
                 <div class="flex flex-col md:flex-row gap-6 items-start">
-                    <img src="${story.coverUrl || fallbackCover}" alt="${escapeHtml(story.title)}" 
-                        onerror="this.src='${fallbackCover}'"
-                        class="w-full md:w-64 aspect-[16/10] object-cover rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="relative w-full md:w-64 shrink-0 group">
+                        <img src="${story.coverUrl || fallbackCover}" alt="${escapeHtml(story.title)}" 
+                            onerror="this.src='${fallbackCover}'"
+                            class="w-full aspect-[16/10] object-cover rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        ${canEditStory ? `
+                            <button onclick="openEditCoverModal()" title="Đổi ảnh bìa truyện"
+                                class="absolute bottom-2.5 right-2.5 px-3 py-1.5 rounded-xl bg-slate-900/85 hover:bg-indigo-600 text-white text-xs font-semibold backdrop-blur-md shadow-md flex items-center gap-1.5 transition-colors">
+                                <i class="fa-solid fa-camera"></i>
+                                <span>Đổi bìa</span>
+                            </button>
+                        ` : ''}
+                    </div>
                     <div class="flex-1 space-y-3">
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-xs font-bold">
@@ -1161,9 +1295,10 @@
                 </div>
             `;
 
-            // 2. Render Từng Trang Truyện
+            // 2. Render Từng Trang Truyện (Kèm biểu cảm & bình luận riêng từng ảnh)
             document.getElementById('pageCountBadge').textContent = `${pages.length} trang`;
             const pagesContainer = document.getElementById('pagesContainer');
+            const userPageReactMap = JSON.parse(localStorage.getItem('tts_user_page_reactions') || '{}');
 
             if (pages.length === 0) {
                 pagesContainer.innerHTML = `
@@ -1176,6 +1311,10 @@
             } else {
                 pagesContainer.innerHTML = pages.map((page, index) => {
                     const fallbackPageImg = 'https://placehold.co/800x600/334155/ffffff?text=Trang+' + (index + 1);
+                    const pageReacts = page.reactions || { heart: 0, haha: 0, wow: 0, fire: 0 };
+                    const myPageReacts = userPageReactMap[page.id] || {};
+                    const pageComments = page.comments || [];
+
                     return `
                         <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 overflow-hidden shadow-sm transition-all">
                             <!-- Thanh tiêu đề trang & Nút Sửa/Xóa (Chỉ hiển thị cho chính tác giả) -->
@@ -1217,11 +1356,69 @@
 
                             <!-- Lời thoại / Ghi chú trang -->
                             ${page.caption ? `
-                                <div class="px-5 py-4 bg-white dark:bg-slate-900 text-sm text-slate-700 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800/80 flex items-start gap-2.5">
+                                <div class="px-5 py-3.5 bg-white dark:bg-slate-900 text-sm text-slate-700 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800/80 flex items-start gap-2.5">
                                     <i class="fa-solid fa-quote-left text-indigo-400 mt-0.5 text-xs"></i>
                                     <p class="leading-relaxed">${escapeHtml(page.caption)}</p>
                                 </div>
                             ` : ''}
+
+                            <!-- Khu vực Tương tác & Bình luận riêng của từng trang ảnh -->
+                            <div class="px-4 sm:px-6 py-4 bg-slate-50/70 dark:bg-slate-800/35 border-t border-slate-200/70 dark:border-slate-800 space-y-3.5">
+                                <!-- Thanh biểu cảm từng trang -->
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        ${REACTION_TYPES.map(r => {
+                                            const count = pageReacts[r.key] || 0;
+                                            const isSelected = !!myPageReacts[r.key];
+                                            return `
+                                                <button type="button" onclick="togglePageReaction('${page.id}', '${r.key}', this)"
+                                                    class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-xs font-bold transition-all active:scale-95 ${
+                                                        isSelected
+                                                        ? 'bg-indigo-50 dark:bg-indigo-950/80 border-indigo-400 dark:border-indigo-600 text-indigo-700 dark:text-indigo-300'
+                                                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                                    }">
+                                                    <span>${r.emoji}</span>
+                                                    <span>${count}</span>
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                        <i class="fa-regular fa-comment-dots text-indigo-500 mr-1"></i>${pageComments.length} bình luận trang này
+                                    </span>
+                                </div>
+
+                                <!-- Form bình luận nhanh cho trang này -->
+                                <form onsubmit="handleAddPageComment(event, '${page.id}')" class="flex gap-2">
+                                    <input type="text" id="pageCommentInput_${page.id}" required maxlength="300"
+                                        placeholder="Bình luận riêng về ${escapeHtml(page.title)}..."
+                                        class="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <button type="submit"
+                                        class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold text-xs transition-all shrink-0">
+                                        Gửi
+                                    </button>
+                                </form>
+
+                                <!-- Danh sách bình luận của trang này -->
+                                ${pageComments.length > 0 ? `
+                                    <div class="space-y-2 max-h-52 overflow-y-auto pr-1">
+                                        ${pageComments.slice().reverse().map(c => `
+                                            <div class="flex items-start gap-2.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200/60 dark:border-slate-800 text-xs">
+                                                <div class="w-6 h-6 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                                                    ${(c.authorName || 'Đ').charAt(0).toUpperCase()}
+                                                </div>
+                                                <div class="flex-1 min-w-0">
+                                                    <div class="flex items-center justify-between gap-2">
+                                                        <span class="font-bold text-slate-800 dark:text-slate-200 truncate">${escapeHtml(c.authorName)}</span>
+                                                        <span class="text-[10px] text-slate-400 shrink-0">${formatTimeAgo(c.createdAt)}</span>
+                                                    </div>
+                                                    <p class="text-slate-600 dark:text-slate-300 mt-0.5 break-words leading-relaxed">${escapeHtml(c.text)}</p>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
+                            </div>
                         </div>
                     `;
                 }).join('');
@@ -1356,9 +1553,116 @@
             showToast('Đã gửi bình luận của bạn!', 'success');
         };
 
+        // Thả biểu cảm riêng cho từng trang ảnh
+        window.togglePageReaction = async function(pageId, reactionKey, btnEl) {
+            if (!state.activeStoryId || !pageId) return;
+            if (btnEl) {
+                btnEl.classList.remove('animate-pop');
+                void btnEl.offsetWidth;
+                btnEl.classList.add('animate-pop');
+            }
+
+            const userPageReactMap = JSON.parse(localStorage.getItem('tts_user_page_reactions') || '{}');
+            if (!userPageReactMap[pageId]) userPageReactMap[pageId] = {};
+            const alreadyReacted = !!userPageReactMap[pageId][reactionKey];
+            const delta = alreadyReacted ? -1 : 1;
+
+            if (alreadyReacted) delete userPageReactMap[pageId][reactionKey];
+            else userPageReactMap[pageId][reactionKey] = true;
+            localStorage.setItem('tts_user_page_reactions', JSON.stringify(userPageReactMap));
+
+            await mutateStorySafely(state.activeStoryId, (story) => {
+                const pages = (story.pages || []).map(p => {
+                    if (p.id !== pageId) return p;
+                    const reactions = { heart: 0, haha: 0, wow: 0, fire: 0, ...(p.reactions || {}) };
+                    reactions[reactionKey] = Math.max(0, (reactions[reactionKey] || 0) + delta);
+                    return { ...p, reactions };
+                });
+                return { ...story, pages };
+            });
+        };
+
+        // Gửi bình luận riêng cho từng trang ảnh
+        window.handleAddPageComment = async function(e, pageId) {
+            e.preventDefault();
+            if (!state.activeStoryId || !pageId) return;
+            const input = document.getElementById(`pageCommentInput_${pageId}`);
+            if (!input) return;
+            const text = input.value.trim();
+            if (!text) return;
+
+            const authorName = state.currentAccount ? state.currentAccount.displayName : 'Độc giả ẩn danh';
+            const newComment = {
+                id: 'pcmt_' + Date.now(),
+                authorName,
+                text,
+                createdAt: Date.now()
+            };
+
+            input.value = '';
+            await mutateStorySafely(state.activeStoryId, (story) => {
+                const pages = (story.pages || []).map(p => {
+                    if (p.id !== pageId) return p;
+                    const comments = [...(p.comments || []), newComment];
+                    return { ...p, comments };
+                });
+                return { ...story, pages };
+            });
+            showToast('Đã gửi bình luận cho trang truyện!', 'success');
+        };
+
         // =========================================================================
         // 9. TẠO TRUYỆN MỚI & THÊM / CHỈNH SỬA / XÓA TRANG TRUYỆN (CÓ NÉN ẢNH)
         // =========================================================================
+        window.openEditCoverModal = function() {
+            const story = state.stories.find(s => s.id === state.activeStoryId);
+            if (!story || !isStoryOwner(story)) {
+                showToast('Chỉ tác giả mới có quyền đổi ảnh bìa truyện!', 'error');
+                return;
+            }
+            const input = document.getElementById('editStoryCoverInput');
+            input.value = story.coverUrl || '';
+            updateImagePreview(input.value, 'editCoverPreviewBox');
+            openModal('editCoverModal');
+        };
+
+        window.handleSaveCover = async function(e) {
+            e.preventDefault();
+            const story = state.stories.find(s => s.id === state.activeStoryId);
+            if (!story || !isStoryOwner(story)) {
+                showToast('Bạn không có quyền đổi ảnh bìa truyện này!', 'error');
+                closeModal('editCoverModal');
+                return;
+            }
+
+            const newCoverUrl = document.getElementById('editStoryCoverInput').value.trim();
+            if (!newCoverUrl) {
+                showToast('Vui lòng chọn ảnh bìa từ máy hoặc nhập link ảnh!', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('saveCoverSubmitBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Đang lưu bìa...';
+            }
+
+            const success = await mutateStorySafely(state.activeStoryId, (s) => {
+                if (!isStoryOwner(s)) return null;
+                return { ...s, coverUrl: newCoverUrl, updatedAt: Date.now() };
+            });
+
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = 'Lưu ảnh bìa';
+            }
+
+            if (success) {
+                closeModal('editCoverModal');
+                showToast('Đã cập nhật ảnh bìa truyện thành công!', 'success');
+            }
+        };
+
         window.openCreateStoryModal = function() {
             if (!state.currentAccount) {
                 showToast('Vui lòng đăng nhập tài khoản để đăng truyện của riêng bạn!', 'info');
@@ -1418,6 +1722,73 @@
             e.target.reset();
             showToast(`Đã đăng bộ truyện "${title}" thành công!`, 'success');
             openStoryReader(newStory.id);
+        };
+
+        window.openEditStoryModal = function() {
+            const story = state.stories.find(s => s.id === state.activeStoryId);
+            if (!story) return;
+
+            if (!isStoryOwner(story)) {
+                showToast('Chỉ tác giả mới có quyền chỉnh sửa ảnh bìa và thông tin bộ truyện này!', 'error');
+                return;
+            }
+
+            document.getElementById('editStoryTitle').value = story.title || '';
+            document.getElementById('editStoryAuthor').value = story.author || '';
+            document.getElementById('editStoryGenre').value = story.genre || 'Phiêu lưu';
+            document.getElementById('editStoryDesc').value = story.description || '';
+            document.getElementById('editStoryCoverUrl').value = story.coverUrl || '';
+            updateImagePreview(story.coverUrl || '', 'editStoryInfoPreviewBox');
+
+            openModal('editStoryModal');
+        };
+
+        window.handleUpdateStoryInfo = async function(e) {
+            e.preventDefault();
+            if (!state.activeStoryId) return;
+
+            const currentStory = state.stories.find(s => s.id === state.activeStoryId);
+            if (!isStoryOwner(currentStory)) {
+                showToast('Bạn không có quyền chỉnh sửa bộ truyện này!', 'error');
+                closeModal('editStoryModal');
+                return;
+            }
+
+            const title = document.getElementById('editStoryTitle').value.trim();
+            const author = document.getElementById('editStoryAuthor').value.trim();
+            const genre = document.getElementById('editStoryGenre').value;
+            const description = document.getElementById('editStoryDesc').value.trim();
+            const coverUrl = document.getElementById('editStoryCoverUrl').value.trim() || 
+                'https://placehold.co/600x360/4f46e5/ffffff?text=' + encodeURIComponent(title);
+
+            const submitBtn = document.getElementById('editStorySubmitBtn');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Đang lưu...';
+            }
+
+            const success = await mutateStorySafely(state.activeStoryId, (story) => {
+                if (!isStoryOwner(story)) return null;
+                return {
+                    ...story,
+                    title,
+                    author,
+                    genre,
+                    description,
+                    coverUrl,
+                    updatedAt: Date.now()
+                };
+            });
+
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Lưu thay đổi';
+            }
+
+            if (!success) return;
+
+            closeModal('editStoryModal');
+            showToast('Đã cập nhật ảnh bìa & thông tin truyện!', 'success');
         };
 
         window.openPageModal = function(pageId = null) {
