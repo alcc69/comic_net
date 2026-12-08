@@ -193,11 +193,13 @@
                 <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 text-2xl">
                     <i class="fa-solid fa-book-open"></i>
                 </div>
-                <h3 class="text-lg font-bold mb-1">Không tìm thấy bộ truyện nào</h3>
-                <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Thử thay đổi từ khóa tìm kiếm hoặc chọn thể loại khác nhé.</p>
-                <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors">
-                    Xem tất cả truyện
-                </button>
+                <h3 id="emptyLibraryTitle" class="text-lg font-bold mb-1">Chưa có bộ truyện nào</h3>
+                <p id="emptyLibraryDesc" class="text-sm text-slate-500 dark:text-slate-400 mb-4">Thư viện hiện đang trống. Hãy đăng bộ truyện đầu tiên của bạn ngay nhé!</p>
+                <div id="emptyLibraryActions" class="flex items-center justify-center gap-3">
+                    <button onclick="openCreateStoryModal()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors shadow-md">
+                        <i class="fa-solid fa-plus mr-1.5"></i> Đăng truyện mới
+                    </button>
+                </div>
             </div>
         </section>
 
@@ -221,8 +223,8 @@
                         </button>
                     </div>
 
-                    <!-- Nút Thêm trang truyện mới vào bộ truyện đang xem -->
-                    <button onclick="openAddPageModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                    <!-- Nút Thêm trang truyện mới vào bộ truyện đang xem (Chỉ hiển thị với Tác giả sở hữu truyện) -->
+                    <button id="addPageToolbarBtn" onclick="openAddPageModal()" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
                         <i class="fa-solid fa-file-circle-plus"></i>
                         <span>+ Thêm trang truyện</span>
                     </button>
@@ -411,6 +413,90 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL 2B: CHỈNH SỬA / THAY THẾ TRANG TRUYỆN (CHỈ TÁC GIẢ) ==================== -->
+    <div id="editPageModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-xl rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-8">
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-lg font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-amber-500"></i>
+                    <span id="editPageModalTitle">Chỉnh sửa / Thay thế trang truyện</span>
+                </h3>
+                <button onclick="closeModal('editPageModal')" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="editPageForm" onsubmit="handleEditPageSubmit(event)" class="p-6 space-y-4">
+                <input type="hidden" id="editPageIdInput">
+                <div>
+                    <label class="block text-sm font-semibold mb-1.5">Tiêu đề trang / Cảnh</label>
+                    <input type="text" id="editPageTitleInput" placeholder="Ví dụ: Trang 4 - Cuộc chạm trán bất ngờ" 
+                        class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none text-sm">
+                </div>
+
+                <!-- Thay thế ảnh trang truyện -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold">Hình ảnh trang truyện (Thay ảnh mới hoặc giữ nguyên)</label>
+                    <div class="flex flex-wrap gap-2">
+                        <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 text-sm font-semibold transition-colors">
+                            <i class="fa-solid fa-image"></i>
+                            <span>Thay ảnh mới từ máy</span>
+                            <input type="file" accept="image/*" onchange="handleEditPageFileUpload(event)" class="hidden">
+                        </label>
+                    </div>
+
+                    <input type="text" id="editPageImageUrlInput" oninput="previewEditPageFromUrl(this.value)" placeholder="Hoặc dán link hình ảnh thay thế..." 
+                        class="w-full px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500">
+
+                    <!-- Xem trước ảnh trang hiện tại / mới -->
+                    <div id="editPageImagePreviewContainer" class="mt-2 p-2 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center">
+                        <img id="editPageImagePreview" src="" alt="Xem trước trang truyện" class="max-h-60 mx-auto rounded-xl object-contain">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold mb-1.5">Lời thoại / Nội dung dẫn truyện</label>
+                    <textarea id="editPageCaptionInput" rows="3" placeholder="Nhập lời thoại nhân vật hoặc đoạn truyện chữ..." 
+                        class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none text-sm"></textarea>
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-3 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" onclick="closeModal('editPageModal')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">
+                        Hủy
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-md">
+                        <i class="fa-solid fa-floppy-disk mr-1.5"></i> Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2C: XÁC NHẬN XÓA TRANG TRUYỆN (THAY THẾ CONFIRM) ==================== -->
+    <div id="deletePageConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+            <div class="p-6 text-center space-y-4">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-trash-can"></i>
+                </div>
+                <div class="space-y-1.5">
+                    <h3 class="text-lg font-bold">Xóa trang truyện này?</h3>
+                    <p id="deletePageConfirmText" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                        Hành động này sẽ xóa vĩnh viễn trang truyện cùng toàn bộ cảm xúc và bình luận của trang này.
+                    </p>
+                </div>
+                <div class="pt-2 flex items-center justify-center gap-3">
+                    <button type="button" onclick="closeModal('deletePageConfirmModal')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">
+                        Hủy bỏ
+                    </button>
+                    <button type="button" onclick="confirmDeletePage()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-md">
+                        Xác nhận xóa
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== MODAL 3: THÔNG TIN ĐỒNG BỘ GIỮA CÁC MÁY ==================== -->
     <div id="syncInfoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
         <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
@@ -539,6 +625,47 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL 5: TRÌNH PHÓNG TO / THU NHỎ TRANG TRUYỆN (LIGHTBOX) ==================== -->
+    <div id="imageZoomModal" class="fixed inset-0 z-50 hidden flex-col bg-slate-950/95 backdrop-blur-md select-none">
+        <!-- Thanh điều khiển trên cùng -->
+        <div class="flex items-center justify-between px-4 sm:px-6 py-3 bg-slate-900/90 border-b border-slate-800 text-white z-10">
+            <div class="flex items-center gap-2.5 truncate">
+                <i class="fa-solid fa-magnifying-glass-plus text-indigo-400"></i>
+                <span id="zoomModalTitle" class="text-xs sm:text-sm font-bold truncate">Xem chi tiết trang truyện</span>
+            </div>
+
+            <!-- Bộ nút phóng to / thu nhỏ / đặt lại -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button onclick="adjustImageZoom(-0.25)" title="Thu nhỏ (-)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-sm transition-colors">
+                    <i class="fa-solid fa-magnifying-glass-minus"></i>
+                </button>
+                <span id="zoomLevelBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-mono font-bold min-w-[54px] text-center">
+                    100%
+                </span>
+                <button onclick="adjustImageZoom(0.25)" title="Phóng to (+)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-sm transition-colors">
+                    <i class="fa-solid fa-magnifying-glass-plus"></i>
+                </button>
+                <button onclick="resetImageZoom()" title="Kích thước gốc" class="px-3 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold transition-colors hidden sm:inline-flex items-center">
+                    1:1 Gốc
+                </button>
+                <button onclick="closeImageZoomModal()" title="Đóng (ESC)" class="w-9 h-9 ml-1 rounded-xl bg-rose-600 hover:bg-rose-700 flex items-center justify-center text-sm transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Vùng hiển thị & kéo thả ảnh phóng to -->
+        <div id="zoomViewport" class="flex-1 overflow-hidden flex items-center justify-center relative cursor-grab active:cursor-grabbing touch-none">
+            <img id="zoomTargetImg" src="" alt="Trang truyện phóng to" draggable="false"
+                class="max-h-[86vh] max-w-[94vw] object-contain transition-transform duration-100 ease-out origin-center shadow-2xl">
+        </div>
+
+        <!-- Hướng dẫn thao tác nhanh bên dưới -->
+        <div class="py-2 px-4 text-center text-[11px] text-slate-400 bg-slate-900/80 border-t border-slate-800/80">
+            Cuộn con lăn chuột hoặc bấm nút <b>+ / -</b> để phóng to • Kéo chuột để di chuyển • Nhấp đúp để phóng nhanh
+        </div>
+    </div>
+
     <!-- Footer -->
     <footer class="border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
         <p>TruyệnTranh Studio &copy; 2026 — Đồng bộ thời gian thực trên mọi thiết bị.</p>
@@ -594,109 +721,9 @@
         const GENRES = ['Tất cả', 'Giả tưởng', 'Hành động', 'Đời thường', 'Lãng mạn', 'Kinh dị', 'Hài hước'];
 
         // =========================================================================
-        // 2. DỮ LIỆU TRUYỆN MẪU PHONG PHÚ KHỞI TẠO BAN ĐẦU
+        // 2. DỮ LIỆU KHỞI TẠO BAN ĐẦU (TRỐNG - KHÔNG CÓ TRUYỆN VÍ DỤ)
         // =========================================================================
-        const INITIAL_STORIES = [
-            {
-                id: 'story_demo_1',
-                title: 'Kỵ Sĩ Ánh Trăng & Thành Phố Hơi Nước',
-                author: 'Minh Khôi Art',
-                genre: 'Giả tưởng',
-                description: 'Giữa thế giới vận hành bằng bánh răng và ma thuật cổ đại, cậu thợ rèn trẻ vô tình đánh thức thanh kiếm ánh trăng bị phong ấn suốt ngàn năm.',
-                cover: createComicArtDataUrl('KỴ SĨ ÁNH TRĂNG', 'Tác giả: Minh Khôi Art', '#1e1b4b', '#4338ca', '⚔️'),
-                views: 1420,
-                createdAt: Date.now() - 86400000 * 3,
-                pages: [
-                    {
-                        id: 'p_101',
-                        pageNumber: 1,
-                        title: 'Trang 1: Đêm mưa trên tháp đồng hồ',
-                        imageUrl: createComicArtDataUrl('TRANG 1: ĐÊM MƯA TRÊN THÁP', 'Tiếng chuông ngân vang báo hiệu biến cố...', '#0f172a', '#312e81', '🕰️'),
-                        caption: '“Năm thứ 402 kỷ nguyên Hơi Nước, bầu trời thủ đô Aethelgard lần đầu tiên chuyển sang sắc tím thẫm...”',
-                        reactions: { love: 24, haha: 2, wow: 15, sad: 1, fire: 19 },
-                        comments: [
-                            { id: 'c1', author: 'Lan Anh', text: 'Nét vẽ bầu trời đêm đẹp xỉu luôn tác giả ơi!', createdAt: Date.now() - 3600000 * 5, likes: 6 },
-                            { id: 'c2', author: 'Hoàng Nam', text: 'Mở đầu cuốn hút thật sự, hóng trang tiếp theo!', createdAt: Date.now() - 3600000 * 2, likes: 3 }
-                        ]
-                    },
-                    {
-                        id: 'p_102',
-                        pageNumber: 2,
-                        title: 'Trang 2: Lời thì thầm dưới hầm mỏ',
-                        imageUrl: createComicArtDataUrl('TRANG 2: THANH KIẾM PHONG ẤN', 'Ánh sáng xanh bừng tỉnh trong bóng tối', '#1e293b', '#0284c7', '🗡️'),
-                        caption: 'Leo chạm tay vào chuôi kiếm bám đầy rêu phong. Ngay lập tức, những ký tự cổ đại phát sáng rực rỡ khắp căn hầm!',
-                        reactions: { love: 31, haha: 0, wow: 28, sad: 0, fire: 42 },
-                        comments: [
-                            { id: 'c3', author: 'Mọt Truyện', text: 'Đoạn này nổi da gà luôn 🔥🔥', createdAt: Date.now() - 1800000, likes: 9 }
-                        ]
-                    },
-                    {
-                        id: 'p_103',
-                        pageNumber: 3,
-                        title: 'Trang 3: Kẻ săn bóng tối xuất hiện',
-                        imageUrl: createComicArtDataUrl('TRANG 3: CUỘC CHẠM TRÁN', '“Giao thanh kiếm ra đây, nhóc con!”', '#31102f', '#be123c', '🐉'),
-                        caption: 'Cánh cửa sắt bật tung! Một bóng đen khổng lồ với đôi mắt đỏ rực bước ra từ làn khói dày đặc.',
-                        reactions: { love: 18, haha: 1, wow: 34, sad: 2, fire: 27 },
-                        comments: []
-                    }
-                ]
-            },
-            {
-                id: 'story_demo_2',
-                title: 'Tiệm Bánh Mèo Béo Góc Phố',
-                author: 'Mèo Mướp Nhỏ',
-                genre: 'Đời thường',
-                description: 'Những mẩu chuyện ấm áp, hài hước mỗi ngày tại tiệm bánh ngọt do một chú mèo mướp siêu lười làm chủ tiệm.',
-                cover: createComicArtDataUrl('TIỆM BÁNH MÈO BÉO', 'Chữa lành tâm hồn mỗi ngày', '#9a3412', '#f59e0b', '🥐'),
-                views: 2890,
-                createdAt: Date.now() - 86400000 * 2,
-                pages: [
-                    {
-                        id: 'p_201',
-                        pageNumber: 1,
-                        title: 'Trang 1: Ca làm việc buổi sáng',
-                        imageUrl: createComicArtDataUrl('TRANG 1: MÈO NGỦ QUÊN', '7h sáng nhưng bếp trưởng vẫn đang ngáy...', '#78350f', '#d97706', '🐱'),
-                        caption: 'Khách đã xếp hàng dài ngoài cửa, nhưng bếp trưởng Mướp vẫn đang ôm gối mơ về cá hồi nướng.',
-                        reactions: { love: 56, haha: 48, wow: 3, sad: 0, fire: 12 },
-                        comments: [
-                            { id: 'c201', author: 'Trà Sữa Ít Đá', text: 'Giống hệt con mèo nhà mình mỗi sáng haha 😂', createdAt: Date.now() - 7200000, likes: 14 }
-                        ]
-                    },
-                    {
-                        id: 'p_202',
-                        pageNumber: 2,
-                        title: 'Trang 2: Công thức bí mật',
-                        imageUrl: createComicArtDataUrl('TRANG 2: BÁNH SỪNG BÒ BƠ TỎI', 'Mùi thơm lan tỏa khắp khu phố nhỏ', '#065f46', '#10b981', '🧁'),
-                        caption: '“Meo~ Bí quyết làm bánh ngon chính là nhào bột bằng cả hai chân trước thật đều tay!”',
-                        reactions: { love: 64, haha: 22, wow: 8, sad: 0, fire: 15 },
-                        comments: []
-                    }
-                ]
-            },
-            {
-                id: 'story_demo_3',
-                title: 'Chuyến Tàu Lúc 0 Giờ 15',
-                author: 'Hắc Bạch',
-                genre: 'Kinh dị',
-                description: 'Đừng bao giờ bước lên toa tàu cuối cùng nếu đồng hồ nhà ga đã điểm quá nửa đêm...',
-                cover: createComicArtDataUrl('CHUYẾN TÀU 00:15', 'Truyện ngắn rùng rợn', '#09090b', '#3f3f46', '🚆'),
-                views: 980,
-                createdAt: Date.now() - 86400000,
-                pages: [
-                    {
-                        id: 'p_301',
-                        pageNumber: 1,
-                        title: 'Trang 1: Sân ga vắng lặng',
-                        imageUrl: createComicArtDataUrl('TRANG 1: SÂN GA SỐ 4', 'Không một bóng người, chỉ có tiếng gió rít', '#18181b', '#52525b', '👻'),
-                        caption: 'Tan ca muộn, Nam vội vã chạy xuống ga tàu điện ngầm. Bảng điện tử nhấp nháy dòng chữ lạ: “Điểm đến: Không xác định”.',
-                        reactions: { love: 12, haha: 0, wow: 29, sad: 4, fire: 18 },
-                        comments: [
-                            { id: 'c301', author: 'Cú Đêm', text: 'Đọc lúc 1h sáng bật dark mode phê chữ ê kéo dài luôn!', createdAt: Date.now() - 500000, likes: 5 }
-                        ]
-                    }
-                ]
-            }
-        ];
+        const INITIAL_STORIES = [];
 
         // =========================================================================
         // 3. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG & KẾT NỐI FIREBASE FIRESTORE
@@ -716,17 +743,21 @@
             userReactions: {}, // Lưu cảm xúc người dùng đã bấm: { "pageId_reactionKey": true }
             likedComments: {}, // Lưu bình luận đã thích: { "commentId": true }
             tempCoverDataUrl: '',
-            tempPageImageDataUrl: ''
+            tempPageImageDataUrl: '',
+            tempEditPageImageDataUrl: '',
+            pendingDeletePageId: null
         };
 
-        let db = null;
-        let auth = null;
-        let currentUser = null;
-        let isCloudSynced = false;
-        let isSeedingInitialData = false;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'comic-studio-f9f9b';
+        // Kiểm tra xem người dùng hiện tại có phải là Tác giả của bộ truyện hay không
+        function isStoryOwner(story) {
+            if (!story || !state.loggedInAccount) return false;
+            if (story.ownerUsername) {
+                return story.ownerUsername === state.loggedInAccount.username;
+            }
+            return story.author && story.author.trim().toLowerCase() === state.loggedInAccount.displayName.trim().toLowerCase();
+        }
 
-        // Cấu hình Firebase dự án của Lộc (comic-studio-f9f9b)
+        // Cấu hình Firebase của dự án comic-studio-f9f9b
         const MY_FIREBASE_CONFIG = {
             apiKey: "AIzaSyDJ7rN_woZTHt4fxFZJxctcCLvWfJ4ru90",
             authDomain: "comic-studio-f9f9b.firebaseapp.com",
@@ -736,28 +767,31 @@
             appId: "1:554441161891:web:f3196005ac2e20ff859316"
         };
 
-        // Cập nhật huy hiệu trạng thái đồng bộ đám mây trên thanh công cụ
-        function updateSyncStatusUI(status, detailText = '') {
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'comic-studio-f9f9b';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isCloudSynced = false;
+        let isSeedingInitialData = false;
+
+        function updateSyncStatusUI(status, text) {
             const badge = document.getElementById('syncBadge');
             const dot = document.getElementById('syncDot');
-            const text = document.getElementById('syncText');
-            const modalTitle = document.getElementById('modalSyncStatusTitle');
-            if (!badge || !dot || !text) return;
+            const label = document.getElementById('syncText');
+            if (!badge || !dot || !label) return;
 
-            if (status === 'syncing') {
-                badge.className = 'flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/60 transition-all';
+            label.textContent = text;
+            badge.className = 'hidden sm:flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-full border hover:opacity-90 transition-all ';
+
+            if (status === 'online') {
+                badge.className += 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border-emerald-200/60 dark:border-emerald-800/60';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+            } else if (status === 'syncing') {
+                badge.className += 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border-amber-200/60 dark:border-amber-800/60';
                 dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
-                text.textContent = detailText || 'Đang đồng bộ đám mây...';
-            } else if (status === 'online') {
-                badge.className = 'flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60 transition-all';
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-                text.textContent = detailText || 'Trực tuyến • Đồng bộ';
-                if (modalTitle) modalTitle.textContent = 'Đã kết nối đám mây thời gian thực';
             } else {
-                badge.className = 'flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 transition-all';
-                dot.className = 'w-2 h-2 rounded-full bg-slate-400';
-                text.textContent = detailText || 'Chế độ ngoại tuyến';
-                if (modalTitle) modalTitle.textContent = 'Đang chạy ở chế độ cục bộ';
+                badge.className += 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border-rose-200/60 dark:border-rose-800/60';
+                dot.className = 'w-2 h-2 rounded-full bg-rose-500';
             }
         }
 
@@ -796,7 +830,7 @@
         function loadFallbackData() {
             isCloudSynced = false;
             updateSyncStatusUI('offline', 'Chế độ cục bộ');
-            state.stories = JSON.parse(JSON.stringify(INITIAL_STORIES));
+            state.stories = [];
             renderAll();
         }
 
@@ -805,33 +839,16 @@
             if (!db || !currentUser) return;
             const storiesCol = collection(db, 'artifacts', appId, 'public', 'data', 'stories');
 
-            onSnapshot(storiesCol, async (snapshot) => {
-                if (snapshot.empty) {
-                    // Nếu kho dữ liệu đám mây trống, tự động khởi tạo truyện mẫu một lần duy nhất
-                    if (!isSeedingInitialData) {
-                        isSeedingInitialData = true;
-                        updateSyncStatusUI('syncing', 'Đang khởi tạo kho truyện...');
-                        try {
-                            for (const story of INITIAL_STORIES) {
-                                const storyRef = doc(db, 'artifacts', appId, 'public', 'data', 'stories', story.id);
-                                await setDoc(storyRef, story);
-                            }
-                        } finally {
-                            isSeedingInitialData = false;
-                        }
-                    }
-                } else {
-                    const fetched = [];
-                    snapshot.forEach(docSnap => {
-                        fetched.push(docSnap.data());
-                    });
-                    // Sắp xếp truyện mới nhất lên đầu
-                    fetched.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                    state.stories = fetched;
-                    isCloudSynced = true;
-                    updateSyncStatusUI('online', 'Trực tuyến • Đồng bộ');
-                    renderAll();
-                }
+            onSnapshot(storiesCol, (snapshot) => {
+                const fetched = [];
+                snapshot.forEach(docSnap => {
+                    fetched.push(docSnap.data());
+                });
+                fetched.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                state.stories = fetched;
+                isCloudSynced = true;
+                updateSyncStatusUI('online', 'Trực tuyến • Đồng bộ');
+                renderAll();
             }, (error) => {
                 console.error("Lỗi đồng bộ Firestore:", error);
                 updateSyncStatusUI('offline', 'Mất kết nối đám mây');
@@ -865,9 +882,8 @@
             }
         }
 
-        // Cập nhật nguyên tử (Transaction) trên đám mây để nhiều máy tương tác cùng lúc không bị ghi đè dữ liệu của nhau
+        // Cập nhật nguyên tử (Transaction) trên đám mây
         async function mutateStoryAtomically(storyId, mutatorFn) {
-            // Cập nhật giao diện tức thì (Optimistic UI)
             const localStory = state.stories.find(s => s.id === storyId);
             if (localStory) {
                 mutatorFn(localStory);
@@ -946,7 +962,6 @@
             if (storyId) {
                 state.selectedStoryId = storyId;
                 state.currentSinglePageIndex = 0;
-                // Tăng lượt xem đồng bộ trên đám mây
                 mutateStoryAtomically(storyId, (story) => {
                     story.views = (story.views || 0) + 1;
                 });
@@ -955,7 +970,6 @@
             renderAll();
         };
 
-        // Render các nút lọc thể loại
         function renderGenreFilters() {
             const container = document.getElementById('genreFilters');
             container.innerHTML = GENRES.map(genre => {
@@ -980,7 +994,6 @@
 
         window.handleSearch = function(query) {
             state.searchQuery = query.trim().toLowerCase();
-            // Đồng bộ 2 ô tìm kiếm desktop & mobile
             const gInput = document.getElementById('globalSearchInput');
             const mInput = document.getElementById('mobileSearchInput');
             if (gInput && gInput.value !== query) gInput.value = query;
@@ -1001,10 +1014,12 @@
             renderAll();
         };
 
-        // Render danh sách truyện ở Trang chủ
         function renderLibraryGrid() {
             const grid = document.getElementById('storiesGrid');
             const emptyState = document.getElementById('emptyLibraryState');
+            const emptyTitle = document.getElementById('emptyLibraryTitle');
+            const emptyDesc = document.getElementById('emptyLibraryDesc');
+            const emptyActions = document.getElementById('emptyLibraryActions');
             const countBadge = document.getElementById('storyCountBadge');
 
             const filtered = state.stories.filter(story => {
@@ -1021,13 +1036,30 @@
             if (filtered.length === 0) {
                 grid.innerHTML = '';
                 emptyState.classList.remove('hidden');
+
+                if (state.stories.length === 0) {
+                    emptyTitle.textContent = 'Thư viện chưa có bộ truyện nào';
+                    emptyDesc.textContent = 'Hãy đăng nhập tài khoản và bắt đầu đăng tải bộ truyện đầu tiên của bạn!';
+                    emptyActions.innerHTML = `
+                        <button onclick="openCreateStoryModal()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors shadow-md">
+                            <i class="fa-solid fa-plus mr-1.5"></i> Đăng truyện mới ngay
+                        </button>
+                    `;
+                } else {
+                    emptyTitle.textContent = 'Không tìm thấy bộ truyện nào';
+                    emptyDesc.textContent = 'Thử thay đổi từ khóa tìm kiếm hoặc chọn thể loại khác nhé.';
+                    emptyActions.innerHTML = `
+                        <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors">
+                            Xem tất cả truyện
+                        </button>
+                    `;
+                }
                 return;
             }
 
             emptyState.classList.add('hidden');
             grid.innerHTML = filtered.map(story => {
                 const pageCount = story.pages ? story.pages.length : 0;
-                // Tính tổng cảm xúc & bình luận của toàn bộ truyện
                 let totalReactions = 0;
                 let totalComments = 0;
                 (story.pages || []).forEach(p => {
@@ -1096,8 +1128,17 @@
             }
 
             const pages = story.pages || [];
+            const canEditStory = isStoryOwner(story);
 
-            // 1. Render thông tin đầu trang truyện
+            const addPageBtn = document.getElementById('addPageToolbarBtn');
+            if (addPageBtn) {
+                if (canEditStory) {
+                    addPageBtn.classList.remove('hidden');
+                } else {
+                    addPageBtn.classList.add('hidden');
+                }
+            }
+
             const headerCard = document.getElementById('storyHeaderCard');
             headerCard.innerHTML = `
                 <div class="flex flex-col sm:flex-row gap-6 items-start">
@@ -1127,7 +1168,6 @@
                 </div>
             `;
 
-            // 2. Cập nhật nút chế độ đọc
             const webtoonBtn = document.getElementById('modeWebtoonBtn');
             const singleBtn = document.getElementById('modeSingleBtn');
             if (state.readMode === 'webtoon') {
@@ -1138,12 +1178,10 @@
                 webtoonBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
             }
 
-            // 3. Cập nhật thanh chọn trang nhanh
             const pageSelector = document.getElementById('pageSelector');
             const prevBtn = document.getElementById('prevPageBtn');
             const nextBtn = document.getElementById('nextPageBtn');
             
-            // Cập nhật hiển thị tư cách bình luận (Nếu đã đăng nhập tài khoản thì khóa tên theo tài khoản)
             const accountBox = document.getElementById('readerAccountStatusBox');
             if (accountBox) {
                 if (state.loggedInAccount) {
@@ -1172,10 +1210,14 @@
                     <div class="text-center py-16 px-6 rounded-3xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700">
                         <i class="fa-solid fa-images text-4xl text-slate-400 mb-3"></i>
                         <h3 class="text-lg font-bold">Bộ truyện này chưa có trang nào</h3>
-                        <p class="text-sm text-slate-500 mt-1 mb-4">Hãy là người đầu tiên đăng tải trang truyện mở đầu!</p>
-                        <button onclick="openAddPageModal()" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
-                            + Thêm trang đầu tiên
-                        </button>
+                        <p class="text-sm text-slate-500 mt-1 mb-4">
+                            ${canEditStory ? 'Hãy đăng tải trang truyện mở đầu cho độc giả thưởng thức!' : 'Tác giả chưa đăng tải trang truyện nào. Hãy quay lại sau nhé!'}
+                        </p>
+                        ${canEditStory ? `
+                            <button onclick="openAddPageModal()" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
+                                + Thêm trang đầu tiên
+                            </button>
+                        ` : ''}
                     </div>
                 `;
                 return;
@@ -1188,12 +1230,10 @@
             prevBtn.disabled = state.currentSinglePageIndex <= 0;
             nextBtn.disabled = state.currentSinglePageIndex >= pages.length - 1;
 
-            // 4. Xác định danh sách trang cần hiển thị (Tất cả hoặc 1 trang)
             const pagesToRender = state.readMode === 'webtoon' 
                 ? pages.map((p, idx) => ({ page: p, index: idx }))
                 : [{ page: pages[state.currentSinglePageIndex], index: state.currentSinglePageIndex }];
 
-            // 5. Render từng trang truyện kèm thanh cảm xúc & khung bình luận riêng biệt
             const pagesContainer = document.getElementById('pagesContainer');
             pagesContainer.innerHTML = pagesToRender.map(({ page, index }) => {
                 const reactions = page.reactions || { love: 0, haha: 0, wow: 0, sad: 0, fire: 0 };
@@ -1201,8 +1241,8 @@
 
                 return `
                     <article id="comic-page-${index}" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-lg overflow-hidden transition-all">
-                        <!-- Thanh tiêu đề trang -->
-                        <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                        <!-- Thanh tiêu đề trang & Nút quản lý của Tác giả -->
+                        <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2.5">
                                 <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">
                                     Trang ${index + 1} / ${pages.length}
@@ -1211,16 +1251,31 @@
                                     ${escapeHtml(page.title || `Trang số ${index + 1}`)}
                                 </h2>
                             </div>
-                            <span class="text-xs text-slate-400">
-                                <i class="fa-regular fa-comments mr-1"></i>${comments.length}
-                            </span>
+                            ${canEditStory ? `
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="openEditPageModal('${page.id}')" title="Chỉnh sửa hoặc thay thế trang này"
+                                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/70 hover:bg-amber-100 dark:hover:bg-amber-900/70 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/70 text-xs font-semibold transition-colors">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                        <span>Sửa / Thay thế</span>
+                                    </button>
+                                    <button onclick="openDeletePageModal('${page.id}', ${index + 1})" title="Xóa trang truyện này"
+                                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/70 hover:bg-rose-100 dark:hover:bg-rose-900/70 text-rose-600 dark:text-rose-400 border border-rose-200/80 dark:border-rose-800/70 text-xs font-semibold transition-colors">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                        <span>Xóa</span>
+                                    </button>
+                                </div>
+                            ` : ''}
                         </div>
-
-                        <!-- Hình ảnh trang truyện -->
-                        <div class="bg-slate-950 flex justify-center">
+                        <!-- Hình ảnh trang truyện (Bấm vào để phóng to/thu nhỏ) -->
+                        <div onclick="openImageZoomModal(${index})" title="Bấm vào ảnh để phóng to / thu nhỏ"
+                            class="relative group/img bg-slate-950 flex justify-center cursor-zoom-in overflow-hidden">
                             <img src="${page.imageUrl}" alt="Trang ${index + 1}" 
                                 onerror="this.src='https://placehold.co/800x1000/1e293b/ffffff?text=Lỗi+tải+ảnh+trang+truyện'"
-                                class="w-full max-h-[85vh] object-contain select-none">
+                                class="w-full max-h-[85vh] object-contain select-none transition-transform duration-300 group-hover/img:scale-[1.01]">
+                            <span class="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-slate-950/75 text-white text-xs font-semibold backdrop-blur-md opacity-85 group-hover/img:opacity-100 group-hover/img:bg-indigo-600 transition-all shadow-lg flex items-center gap-1.5 pointer-events-none">
+                                <i class="fa-solid fa-magnifying-glass-plus"></i>
+                                <span>Bấm để phóng to</span>
+                            </span>
                         </div>
 
                         <!-- Lời thoại / Nội dung chữ đi kèm trang (nếu có) -->
@@ -1372,7 +1427,6 @@
             showToast(`Đã đổi tên hiển thị thành "${state.readerNickname}"`, 'info');
         };
 
-        // Thả hoặc bỏ thả cảm xúc dưới trang truyện (đồng bộ nguyên tử đa thiết bị)
         window.togglePageReaction = async function(storyId, pageId, reactionKey, btnEl) {
             const stateKey = `${pageId}_${reactionKey}`;
             const isRemoving = !!state.userReactions[stateKey];
@@ -1397,7 +1451,6 @@
             });
         };
 
-        // Gửi bình luận mới dưới trang truyện (đồng bộ tức thì sang tất cả các máy)
         window.submitPageComment = async function(event, storyId, pageId) {
             event.preventDefault();
             const input = document.getElementById(`comment-input-${pageId}`);
@@ -1424,7 +1477,6 @@
             });
         };
 
-        // Thích bình luận (đồng bộ đa thiết bị)
         window.toggleCommentLike = async function(storyId, pageId, commentId) {
             const isUnliking = !!state.likedComments[commentId];
             if (isUnliking) {
@@ -1611,7 +1663,6 @@
                     showToast(`Chào mừng ${state.loggedInAccount.displayName}! Tạo tài khoản thành công.`, 'success');
 
                 } else {
-                    // ĐĂNG NHẬP
                     let accountData = null;
                     if (db && currentUser) {
                         const accRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', rawUsername);
@@ -1660,7 +1711,7 @@
         };
 
         // =========================================================================
-        // 9. MODAL TẠO TRUYỆN MỚI & THÊM TRANG TRUYỆN MỚI
+        // 9. MODAL TẠO TRUYỆN MỚI & QUẢN LÝ TRANG TRUYỆN (CHỈ TÁC GIẢ)
         // =========================================================================
         window.openSyncInfoModal = function() {
             const modal = document.getElementById('syncInfoModal');
@@ -1669,11 +1720,13 @@
         };
 
         window.openCreateStoryModal = function() {
-            document.getElementById('createStoryForm').reset();
-            // Tự động điền tên tác giả nếu người dùng đã đăng nhập
-            if (state.loggedInAccount) {
-                document.getElementById('storyAuthorInput').value = state.loggedInAccount.displayName;
+            if (!state.loggedInAccount) {
+                showToast('Vui lòng đăng nhập tài khoản trước khi đăng bộ truyện mới!', 'error');
+                openAuthModal('login');
+                return;
             }
+            document.getElementById('createStoryForm').reset();
+            document.getElementById('storyAuthorInput').value = state.loggedInAccount.displayName;
             generateRandomCoverArt();
             const modal = document.getElementById('createStoryModal');
             modal.classList.remove('hidden');
@@ -1683,6 +1736,10 @@
         window.openAddPageModal = function() {
             const story = state.stories.find(s => s.id === state.selectedStoryId);
             if (!story) return;
+            if (!isStoryOwner(story)) {
+                showToast('Chỉ tác giả của bộ truyện này mới có quyền thêm trang mới!', 'error');
+                return;
+            }
             document.getElementById('addPageForm').reset();
             const nextNum = (story.pages ? story.pages.length : 0) + 1;
             document.getElementById('addPageModalTitle').textContent = `Thêm Trang ${nextNum} cho "${story.title}"`;
@@ -1741,8 +1798,13 @@
 
         window.handleCreateStory = async function(event) {
             event.preventDefault();
+            if (!state.loggedInAccount) {
+                showToast('Bạn cần đăng nhập tài khoản để tạo truyện!', 'error');
+                openAuthModal('login');
+                return;
+            }
             const title = document.getElementById('storyTitleInput').value.trim();
-            const author = document.getElementById('storyAuthorInput').value.trim();
+            const author = document.getElementById('storyAuthorInput').value.trim() || state.loggedInAccount.displayName;
             const genre = document.getElementById('storyGenreInput').value;
             const description = document.getElementById('storyDescInput').value.trim();
 
@@ -1752,6 +1814,7 @@
                 id: 'story_' + Date.now(),
                 title,
                 author,
+                ownerUsername: state.loggedInAccount.username,
                 genre,
                 description,
                 cover: state.tempCoverDataUrl || createComicArtDataUrl(title.toUpperCase(), author, '#312e81', '#4f46e5', '📖'),
@@ -1809,6 +1872,11 @@
             const story = state.stories.find(s => s.id === state.selectedStoryId);
             if (!story) return;
 
+            if (!isStoryOwner(story)) {
+                showToast('Bạn không có quyền đăng trang vào bộ truyện này!', 'error');
+                return;
+            }
+
             if (!state.tempPageImageDataUrl) {
                 showToast('Vui lòng chọn ảnh trang truyện hoặc dùng ảnh mẫu!', 'error');
                 return;
@@ -1838,6 +1906,124 @@
             });
 
             showToast('Đã đăng tải trang truyện thành công!', 'success');
+        };
+
+        window.openEditPageModal = function(pageId) {
+            const story = state.stories.find(s => s.id === state.selectedStoryId);
+            if (!story || !isStoryOwner(story)) {
+                showToast('Chỉ tác giả mới được chỉnh sửa trang truyện này!', 'error');
+                return;
+            }
+            const page = (story.pages || []).find(p => p.id === pageId);
+            if (!page) return;
+
+            document.getElementById('editPageIdInput').value = page.id;
+            document.getElementById('editPageTitleInput').value = page.title || '';
+            document.getElementById('editPageCaptionInput').value = page.caption || '';
+            document.getElementById('editPageImageUrlInput').value = '';
+            state.tempEditPageImageDataUrl = page.imageUrl;
+
+            const previewImg = document.getElementById('editPageImagePreview');
+            previewImg.src = page.imageUrl;
+
+            const modal = document.getElementById('editPageModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.handleEditPageFileUpload = async function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            try {
+                const compressed = await compressImageFile(file, 850, 0.72);
+                state.tempEditPageImageDataUrl = compressed;
+                document.getElementById('editPageImagePreview').src = compressed;
+                document.getElementById('editPageImageUrlInput').value = '';
+                showToast('Đã chọn ảnh thay thế mới!', 'success');
+            } catch (e) {
+                showToast('Lỗi xử lý hình ảnh.', 'error');
+            }
+        };
+
+        window.previewEditPageFromUrl = function(url) {
+            if (url.trim()) {
+                state.tempEditPageImageDataUrl = url.trim();
+                document.getElementById('editPageImagePreview').src = url.trim();
+            }
+        };
+
+        window.handleEditPageSubmit = async function(event) {
+            event.preventDefault();
+            const story = state.stories.find(s => s.id === state.selectedStoryId);
+            if (!story || !isStoryOwner(story)) {
+                showToast('Bạn không có quyền chỉnh sửa trang truyện này!', 'error');
+                return;
+            }
+
+            const pageId = document.getElementById('editPageIdInput').value;
+            const newTitle = document.getElementById('editPageTitleInput').value.trim();
+            const newCaption = document.getElementById('editPageCaptionInput').value.trim();
+            const newImageUrl = state.tempEditPageImageDataUrl;
+
+            if (!newImageUrl) {
+                showToast('Hình ảnh trang truyện không được để trống!', 'error');
+                return;
+            }
+
+            closeModal('editPageModal');
+            showToast('Đang lưu thay đổi trang truyện...', 'info');
+
+            await mutateStoryAtomically(story.id, (targetStory) => {
+                const page = (targetStory.pages || []).find(p => p.id === pageId);
+                if (!page) return;
+                page.title = newTitle || page.title;
+                page.caption = newCaption;
+                page.imageUrl = newImageUrl;
+            });
+
+            showToast('Đã cập nhật trang truyện thành công!', 'success');
+        };
+
+        window.openDeletePageModal = function(pageId, pageNum) {
+            const story = state.stories.find(s => s.id === state.selectedStoryId);
+            if (!story || !isStoryOwner(story)) {
+                showToast('Chỉ tác giả mới được xóa trang truyện này!', 'error');
+                return;
+            }
+            state.pendingDeletePageId = pageId;
+            document.getElementById('deletePageConfirmText').textContent = 
+                `Bạn có chắc chắn muốn xóa vĩnh viễn Trang ${pageNum} khỏi bộ truyện "${story.title}" không?`;
+            
+            const modal = document.getElementById('deletePageConfirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.confirmDeletePage = async function() {
+            const story = state.stories.find(s => s.id === state.selectedStoryId);
+            const pageId = state.pendingDeletePageId;
+            closeModal('deletePageConfirmModal');
+
+            if (!story || !pageId || !isStoryOwner(story)) {
+                showToast('Bạn không có quyền thực hiện thao tác này!', 'error');
+                return;
+            }
+
+            showToast('Đang xóa trang truyện...', 'info');
+
+            await mutateStoryAtomically(story.id, (targetStory) => {
+                if (!targetStory.pages) return;
+                targetStory.pages = targetStory.pages.filter(p => p.id !== pageId);
+                targetStory.pages.forEach((p, idx) => {
+                    p.pageNumber = idx + 1;
+                });
+                if (state.currentSinglePageIndex >= targetStory.pages.length) {
+                    state.currentSinglePageIndex = Math.max(0, targetStory.pages.length - 1);
+                }
+            });
+
+            state.pendingDeletePageId = null;
+            showToast('Đã xóa trang truyện thành công!', 'success');
         };
 
         // =========================================================================
@@ -1910,9 +2096,121 @@
             return `${Math.floor(diff / 86400)} ngày trước`;
         }
 
+        // =========================================================================
+        // 11. TRÌNH PHÓNG TO / THU NHỎ TRANG TRUYỆN (ZOOM & PAN LIGHTBOX)
+        // =========================================================================
+        let zoomState = {
+            scale: 1,
+            panX: 0,
+            panY: 0,
+            isDragging: false,
+            startX: 0,
+            startY: 0
+        };
+
+        function applyImageZoomTransform() {
+            const img = document.getElementById('zoomTargetImg');
+            const badge = document.getElementById('zoomLevelBadge');
+            if (!img || !badge) return;
+            img.style.transform = `translate(${zoomState.panX}px, ${zoomState.panY}px) scale(${zoomState.scale})`;
+            badge.textContent = `${Math.round(zoomState.scale * 100)}%`;
+        }
+
+        window.openImageZoomModal = function(pageIndex) {
+            const story = state.stories.find(s => s.id === state.selectedStoryId);
+            if (!story || !story.pages || !story.pages[pageIndex]) return;
+            const page = story.pages[pageIndex];
+
+            const modal = document.getElementById('imageZoomModal');
+            const img = document.getElementById('zoomTargetImg');
+            const titleEl = document.getElementById('zoomModalTitle');
+
+            img.src = page.imageUrl;
+            titleEl.textContent = `${story.title} — ${page.title || `Trang ${pageIndex + 1}`}`;
+            resetImageZoom();
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeImageZoomModal = function() {
+            const modal = document.getElementById('imageZoomModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.adjustImageZoom = function(delta) {
+            const nextScale = Math.min(4, Math.max(0.5, Number((zoomState.scale + delta).toFixed(2))));
+            zoomState.scale = nextScale;
+            if (nextScale <= 1) {
+                zoomState.panX = 0;
+                zoomState.panY = 0;
+            }
+            applyImageZoomTransform();
+        };
+
+        window.resetImageZoom = function() {
+            zoomState.scale = 1;
+            zoomState.panX = 0;
+            zoomState.panY = 0;
+            applyImageZoomTransform();
+        };
+
+        function initImageZoomControls() {
+            const viewport = document.getElementById('zoomViewport');
+            if (!viewport) return;
+
+            viewport.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const delta = e.deltaY < 0 ? 0.2 : -0.2;
+                adjustImageZoom(delta);
+            }, { passive: false });
+
+            viewport.addEventListener('dblclick', () => {
+                if (zoomState.scale > 1) {
+                    resetImageZoom();
+                } else {
+                    zoomState.scale = 2;
+                    applyImageZoomTransform();
+                }
+            });
+
+            viewport.addEventListener('pointerdown', (e) => {
+                if (zoomState.scale <= 1) return;
+                zoomState.isDragging = true;
+                zoomState.startX = e.clientX - zoomState.panX;
+                zoomState.startY = e.clientY - zoomState.panY;
+                viewport.setPointerCapture(e.pointerId);
+            });
+
+            viewport.addEventListener('pointermove', (e) => {
+                if (!zoomState.isDragging) return;
+                zoomState.panX = e.clientX - zoomState.startX;
+                zoomState.panY = e.clientY - zoomState.startY;
+                applyImageZoomTransform();
+            });
+
+            viewport.addEventListener('pointerup', (e) => {
+                zoomState.isDragging = false;
+                if (viewport.hasPointerCapture(e.pointerId)) {
+                    viewport.releasePointerCapture(e.pointerId);
+                }
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    const modal = document.getElementById('imageZoomModal');
+                    if (modal && !modal.classList.contains('hidden')) {
+                        closeImageZoomModal();
+                    }
+                }
+            });
+        }
+
         // Khởi chạy ứng dụng
         window.addEventListener('DOMContentLoaded', () => {
             initFirebaseAndData();
+            initImageZoomControls();
         });
     </script>
 </body>
